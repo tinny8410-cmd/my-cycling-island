@@ -227,3 +227,27 @@ describe('Taiwan terrain grid', () => {
     expect(sea).toEqual([]);
   });
 });
+
+describe('route planner (起訖點自動算距離)', () => {
+  it('finds preset places without network', async () => {
+    const { searchPresets } = await import('./routing');
+    expect(searchPresets('大稻埕')[0]?.name).toBe('大稻埕碼頭');
+    expect(searchPresets('臺北101')[0]?.name).toBe('台北101');
+    expect(searchPresets('')).toEqual([]);
+  });
+  it('estimates straight-line distance and lists districts passed', async () => {
+    const { straightLine, districtsAlong, plannedToRouteInput } = await import('./routing');
+    const a = { name: '大稻埕碼頭', lon: 121.5083, lat: 25.0563 };
+    const b = { name: '淡水漁人碼頭', lon: 121.4235, lat: 25.183 };
+    const p = straightLine([a, b]);
+    expect(p.method).toBe('straight');
+    expect(p.distance_km).toBeCloseTo((haversine(a.lon, a.lat, b.lon, b.lat) / 1000) * 1.25, 5);
+    const areas = await districtsAlong(p.coords);
+    expect(areas[0]).toBe('大同區');
+    expect(areas).toContain('淡水區');
+    const r = plannedToRouteInput(p);
+    expect(r.points).toHaveLength(2);
+    expect(r.bbox[0]).toBeCloseTo(121.4235, 4);
+    expect(r.fingerprint.startsWith('plan:')).toBe(true);
+  });
+});

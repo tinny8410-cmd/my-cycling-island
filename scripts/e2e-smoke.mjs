@@ -12,7 +12,7 @@ async function dismissCelebrations(p) {
   for (let i = 0; i < 20; i++) {
     const b = p.getByRole('button', { name: /太棒了|去看看我的島嶼/ });
     if (!(await b.count())) { await p.waitForTimeout(300); if (!(await b.count())) return; }
-    await b.first().click(); await p.waitForTimeout(400);
+    await b.first().click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(400);
   }
 }
 const step = (m) => console.log('•', m);
@@ -116,6 +116,27 @@ ok(await page.getByText('24.3').count() > 0, 'avg speed auto-computed 42.5/1.75h
 ok(await page.locator('img[alt="測試照片"]').count() > 0, 'photo shown');
 await page.screenshot({ path: `${OUT}/06-ride-detail.png`, fullPage: true });
 const rideUrl = page.url();
+
+step('起訖點自動算距離（模擬地點搜尋與路線服務）');
+await page.route(/nominatim\.openstreetmap\.org/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify([{ name: '淡水老街', display_name: '淡水老街, 淡水區, 新北市, 臺灣', lon: '121.4390', lat: '25.1700' }]) }));
+await page.route(/routing\.openstreetmap\.de/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ code: 'Ok', routes: [{ distance: 21480, geometry: { coordinates: [[121.5083, 25.0563], [121.4800, 25.0900], [121.4587, 25.1175], [121.4390, 25.1700]] } }] }) }));
+await page.goto(BASE + '/rides/new');
+await page.getByLabel('起點', { exact: true }).fill('大稻埕');
+await page.getByLabel('搜尋起點').click();
+await page.getByRole('option', { name: /大稻埕碼頭/ }).click();
+await page.getByLabel('終點', { exact: true }).fill('淡水老街');
+await page.getByLabel('搜尋終點').click();
+await page.getByRole('option', { name: /淡水老街/ }).first().click();
+await page.getByRole('button', { name: '🧭 自動計算距離' }).click();
+await page.getByText(/自行車路線約 21\.5 km/).waitFor();
+ok(await page.getByPlaceholder('25.4').inputValue() === '21.5', 'distance auto-filled');
+ok(await page.getByRole('button', { name: '大同區 ✕' }).count() === 1, 'areas auto-filled');
+await page.getByLabel('原路來回').check();
+ok(await page.getByText(/自行車路線約/).count() === 0, 'changing stops clears old result');
+await page.screenshot({ path: `${OUT}/06b-route-planner.png`, fullPage: true });
+await page.unroute(/nominatim\.openstreetmap\.org/);
+await page.unroute(/routing\.openstreetmap\.de/);
+await page.goto(rideUrl);
 
 step('編輯紀錄');
 await dismissCelebrations(page);

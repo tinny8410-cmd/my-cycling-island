@@ -34,6 +34,7 @@ export default function RideEdit() {
         initialCoverKey={ride.cover_photo_id}
         store={store}
         submitLabel="儲存變更"
+        allowPlanner={!ride.has_route}
         onCancel={() => nav(-1)}
         onSaved={async (r) => { await refresh(); toast('已儲存變更'); nav(`/rides/${r.id}`, { replace: true }); }}
       />

@@ -4,6 +4,8 @@ import type { Mood, Ride, RideInput, RideType, RouteInput, Weather } from '@/lib
 import { MOODS, RIDE_TYPES, WEATHERS } from '@/lib/constants';
 import { fmtDuration, parseDuration, round, todayISO } from '@/lib/format';
 import { AreaPicker } from './AreaPicker';
+import { RoutePlanner } from './RoutePlanner';
+import { plannedToRouteInput, type PlannedRoute } from '@/lib/routing';
 import { Field } from './ui';
 import { PhotoManager, type PhotoItem } from './PhotoManager';
 
@@ -43,11 +45,15 @@ interface Props {
   onSaved: (ride: Ride) => void;
   onCancel?: () => void;
   extra?: ReactNode;
+  /** 顯示「起訖點自動算距離」（已有 GPS 路線的紀錄不顯示） */
+  allowPlanner?: boolean;
 }
 
 const NO_PHOTOS: PhotoItem[] = [];
 
-export function RideForm({ initial, route, existingPhotos = NO_PHOTOS, initialCoverKey = null, gpxSource = {}, store, submitLabel = '儲存紀錄', onSaved, onCancel, extra }: Props) {
+export function RideForm({ initial, route, existingPhotos = NO_PHOTOS, initialCoverKey = null, gpxSource = {}, store, submitLabel = '儲存紀錄', onSaved, onCancel, extra, allowPlanner = true }: Props) {
+  const showPlanner = allowPlanner && route === undefined;
+  const [plan, setPlan] = useState<PlannedRoute | null>(null);
   const [f, setF] = useState<FormState>(() => toForm(initial));
   const [photos, setPhotos] = useState<PhotoItem[]>(existingPhotos);
   const [coverKey, setCoverKey] = useState<string | null>(initialCoverKey);
@@ -108,7 +114,7 @@ export function RideForm({ initial, route, existingPhotos = NO_PHOTOS, initialCo
         avg_hr: f.avgHr ? Math.round(Number(f.avgHr)) : null, max_hr: f.maxHr ? Math.round(Number(f.maxHr)) : null,
         reflection: f.reflection, mood: f.mood, weather: f.weather, notes: f.notes,
       };
-      let ride = await store.saveRide(input, route === undefined ? undefined : route);
+      let ride = await store.saveRide(input, plan && showPlanner ? plannedToRouteInput(plan) : route === undefined ? undefined : route);
       // 照片：上傳新照片、更新說明
       const keyToId = new Map<string, string>();
       for (const p of photos) {
@@ -156,8 +162,29 @@ export function RideForm({ initial, route, existingPhotos = NO_PHOTOS, initialCo
               ))}
             </div>
           </div>
-          <Field label="起點"><input className="input" value={f.start_location} onChange={(e) => set('start_location', e.target.value)} placeholder="例如：大稻埕碼頭" /></Field>
-          <Field label="終點"><input className="input" value={f.end_location} onChange={(e) => set('end_location', e.target.value)} placeholder="例如：淡水老街" /></Field>
+          {showPlanner ? (
+            <div className="sm:col-span-2">
+              <RoutePlanner
+                startName={f.start_location}
+                endName={f.end_location}
+                onStartName={(v) => set('start_location', v)}
+                onEndName={(v) => set('end_location', v)}
+                plan={plan}
+                onPlanned={(r) => {
+                  setPlan(r?.plan ?? null);
+                  if (r) {
+                    setF((s) => ({ ...s, distance: String(Math.round(r.plan.distance_km * 10) / 10), areas: [...s.areas, ...r.areas.filter((a) => !s.areas.includes(a))] }));
+                    setErrors((e) => { const { distance: _d, ...rest } = e; return rest; });
+                  }
+                }}
+              />
+            </div>
+          ) : (
+            <>
+              <Field label="起點"><input className="input" value={f.start_location} onChange={(e) => set('start_location', e.target.value)} placeholder="例如：大稻埕碼頭" /></Field>
+              <Field label="終點"><input className="input" value={f.end_location} onChange={(e) => set('end_location', e.target.value)} placeholder="例如：淡水老街" /></Field>
+            </>
+          )}
           <div className="sm:col-span-2"><span className="label">經過地區</span><AreaPicker value={f.areas} onChange={(v) => set('areas', v)} /></div>
         </div>
       </Section>

@@ -16,6 +16,86 @@ const Base = ({ c, r = 0.55, col = '#e9dfc9' }: { c: C; r?: number; col?: string
 );
 
 const MODELS: Record<SpotModel, (p: { c: C; color?: string }) => JSX.Element> = {
+  crescentBridge: ({ c }) => {
+    // 彎月形橋面（平面上往一側彎）＋ 向外傾斜的白色主拱 ＋ 吊索；夜晚橋面兩側亮起紫藍色燈帶
+    const N = 12;
+    const deck = Array.from({ length: N }, (_, i) => {
+      const t = (i + 0.5) / N - 0.5;
+      return { x: t * 1.6, z: 0.28 - 1.12 * t * t, rot: Math.atan(2.24 * t) };
+    });
+    const arch = Array.from({ length: 11 }, (_, i) => {
+      const t = i / 10, a = Math.PI * t;
+      return { x: -0.7 + 1.4 * t, y: 0.22 + Math.sin(a) * 0.78, rot: Math.cos(a) * 1.05 };
+    });
+    return (
+      <group>
+        {[-0.82, 0.82].map((x) => <mesh key={x} castShadow position={[x, 0.09, 0.0]} material={c('#b9b2a4')}><boxGeometry args={[0.14, 0.26, 0.3]} /></mesh>)}
+        {deck.map((d, i) => (
+          <group key={i} position={[d.x, 0.2, d.z]} rotation={[0, d.rot, 0]}>
+            <mesh castShadow receiveShadow material={c('#f4f1ea')}><boxGeometry args={[0.15, 0.04, 0.22]} /></mesh>
+            <mesh position={[0, 0.03, 0.11]} material={c(i % 2 ? '#8c7ae6' : '#5fb8d6', { emissive: i % 2 ? '#9d8cff' : '#6fe0ff' })}><boxGeometry args={[0.15, 0.025, 0.02]} /></mesh>
+            <mesh position={[0, 0.03, -0.11]} material={c(i % 2 ? '#5fb8d6' : '#8c7ae6', { emissive: i % 2 ? '#6fe0ff' : '#9d8cff' })}><boxGeometry args={[0.15, 0.025, 0.02]} /></mesh>
+          </group>
+        ))}
+        <group rotation={[-0.38, 0, 0]} position={[0, 0, -0.08]}>
+          {arch.map((p, i) => (
+            <mesh key={i} castShadow position={[p.x, p.y, 0]} rotation={[0, 0, p.rot]} material={c('#ffffff', { emissive: '#d9ecff' })}><boxGeometry args={[0.17, 0.06, 0.06]} /></mesh>
+          ))}
+        </group>
+        {deck.slice(2, -2).map((d, i) => {
+          const top = 0.22 + Math.sin(Math.PI * ((d.x + 0.7) / 1.4)) * 0.78;
+          const h = top - 0.2;
+          // 吊索：從橋面拉到傾斜主拱
+          const az = -0.08 - Math.sin(0.38) * top;
+          const dz = az - d.z;
+          return (
+            <mesh key={i} position={[d.x, 0.2 + h / 2, d.z + dz / 2]} rotation={[Math.atan2(dz, h), 0, 0]} material={c('#e6e1d6')}>
+              <boxGeometry args={[0.01, Math.hypot(h, dz), 0.01]} />
+            </mesh>
+          );
+        })}
+      </group>
+    );
+  },
+  fju: ({ c }) => (
+    // 輔仁大學：淨心堂（十字架尖塔）＋ 圓頂中美堂 ＋ 校舍與校門
+    <group>
+      <Base c={c} r={0.62} col="#dfe6d2" />
+      <group position={[-0.28, 0, -0.1]}>
+        <mesh castShadow position={[0, 0.28, 0]} material={c('#f3efe6')}><boxGeometry args={[0.36, 0.44, 0.5]} /></mesh>
+        <mesh castShadow position={[0, 0.58, 0]} rotation={[0, 0, Math.PI / 4]} scale={[1, 1, 1]} material={c('#3f6fa8')}><boxGeometry args={[0.28, 0.28, 0.52]} /></mesh>
+        <mesh castShadow position={[0, 0.82, 0.22]} material={c('#f3efe6')}><boxGeometry args={[0.12, 0.5, 0.12]} /></mesh>
+        <mesh castShadow position={[0, 1.16, 0.22]} material={c('#e2b23d', { emissive: '#ffd36b' })}><boxGeometry args={[0.03, 0.24, 0.03]} /></mesh>
+        <mesh castShadow position={[0, 1.2, 0.22]} material={c('#e2b23d', { emissive: '#ffd36b' })}><boxGeometry args={[0.14, 0.03, 0.03]} /></mesh>
+      </group>
+      <group position={[0.25, 0, 0.05]}>
+        <mesh castShadow position={[0, 0.16, 0]} material={c('#e9e4d8')}><cylinderGeometry args={[0.26, 0.28, 0.22, 10]} /></mesh>
+        <mesh castShadow position={[0, 0.27, 0]} scale={[1, 0.55, 1]} material={c('#9cc0dc')}><sphereGeometry args={[0.26, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
+      </group>
+      <mesh castShadow position={[0.22, 0.17, -0.38]} material={c('#c98e6a')}><boxGeometry args={[0.5, 0.28, 0.16]} /></mesh>
+      {[-0.16, 0.16].map((x) => <mesh key={x} castShadow position={[x + 0.05, 0.16, 0.48]} material={c('#3f6fa8')}><boxGeometry args={[0.06, 0.26, 0.06]} /></mesh>)}
+      <mesh castShadow position={[0.05, 0.31, 0.48]} material={c('#3f6fa8')}><boxGeometry args={[0.42, 0.05, 0.07]} /></mesh>
+    </group>
+  ),
+  nccu: ({ c }) => (
+    // 政治大學：指南山 ＋ 紅磚行政大樓（中式屋頂）＋ 圖書館與校門
+    <group>
+      <Base c={c} r={0.62} col="#dfe6d2" />
+      <mesh castShadow position={[-0.1, 0.32, -0.42]} scale={[1.6, 1, 0.8]} material={c('#7fae6a')}><coneGeometry args={[0.36, 0.62, 6]} /></mesh>
+      <mesh castShadow position={[0.38, 0.22, -0.38]} scale={[1.2, 1, 0.8]} material={c('#93bd7a')}><coneGeometry args={[0.24, 0.4, 6]} /></mesh>
+      <group position={[0, 0, 0.02]}>
+        <mesh castShadow position={[0, 0.2, 0]} material={c('#b5583f')}><boxGeometry args={[0.7, 0.3, 0.3]} /></mesh>
+        <group position={[0, 0.45, 0]} scale={[1.42, 1, 0.62]}>
+          <mesh castShadow rotation={[0, Math.PI / 4, 0]} material={c('#3e7b61')}><coneGeometry args={[0.36, 0.22, 4]} /></mesh>
+        </group>
+        <mesh castShadow position={[0, 0.36, 0]} material={c('#efe7d6')}><boxGeometry args={[0.74, 0.03, 0.34]} /></mesh>
+        {[-0.24, -0.08, 0.08, 0.24].map((x) => <mesh key={x} position={[x, 0.2, 0.152]} material={c('#f6e7b9', { emissive: '#ffe08a' })}><boxGeometry args={[0.06, 0.1, 0.01]} /></mesh>)}
+      </group>
+      <mesh castShadow position={[0.36, 0.14, 0.3]} material={c('#c96f52')}><boxGeometry args={[0.24, 0.22, 0.24]} /></mesh>
+      {[-0.44, -0.2].map((x) => <mesh key={x} castShadow position={[x, 0.16, 0.44]} material={c('#efe7d6')}><boxGeometry args={[0.07, 0.26, 0.07]} /></mesh>)}
+      <mesh castShadow position={[-0.32, 0.31, 0.44]} material={c('#efe7d6')}><boxGeometry args={[0.34, 0.05, 0.08]} /></mesh>
+    </group>
+  ),
   tower: ({ c }) => (
     <group>
       <Base c={c} r={0.4} />
