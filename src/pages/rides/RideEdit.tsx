@@ -27,14 +27,14 @@ export default function RideEdit() {
   if (!ride) return <Empty icon="🔍" title="找不到這筆紀錄" />;
   return (
     <>
-      <PageHeader eyebrow="Edit Ride" title={`編輯：${ride.title}`} subtitle={ride.has_route ? '此紀錄包含 GPS 路線；數據可自由調整，原始軌跡不會被改動。' : undefined} />
+      <PageHeader eyebrow="Edit Ride" title={`編輯：${ride.title}`} subtitle={ride.has_route ? (ride.source === 'manual' ? '此紀錄的路線是自動規劃的；可以重新選起訖點、途經點再算一次，新路線會取代舊的。' : '此紀錄包含 GPS 路線；數據可自由調整，原始軌跡不會被改動。') : undefined} />
       <RideForm
         initial={rideToInput(ride)}
         existingPhotos={photos}
         initialCoverKey={ride.cover_photo_id}
         store={store}
         submitLabel="儲存變更"
-        allowPlanner={!ride.has_route}
+        allowPlanner={!ride.has_route || ride.source === 'manual'}
         onCancel={() => nav(-1)}
         onSaved={async (r) => { await refresh(); toast('已儲存變更'); nav(`/rides/${r.id}`, { replace: true }); }}
       />

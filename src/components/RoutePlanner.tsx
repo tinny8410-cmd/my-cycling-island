@@ -106,7 +106,7 @@ export function RoutePlanner({ startName, endName, onStartName, onEndName, onPla
             {plan.distance_km.toFixed(1)} km，已填入距離{plan.ascent_m ? `（爬升約 ${plan.ascent_m} m）` : ''}
           </div>
           <div className="mt-0.5 text-xs text-ink-500">
-            {plan.method === 'river' && '優先走自行車專用道（河濱車道），依 OpenStreetMap 資料由 BRouter 計算。'}
+            {plan.method === 'river' && '優先沿著河邊、走自行車道（河濱車道），避開沒有自行車道的馬路；依 OpenStreetMap 資料由 BRouter 計算。'}
             {plan.method === 'osm' && (riverside ? '河濱優先的路線服務暫時連不上，改用一般自行車路線，可能會抄馬路、比河濱短一點。' : '依 OpenStreetMap 一般自行車路網計算，可能會走馬路。')}
             {plan.method === 'straight' && '路線服務暫時連不上，先用直線距離 × 1.25 估算；可以稍後再按一次。'}
             {plan.method !== 'straight' && ' 如果路線跟你騎的不一樣，加幾個途經點（例如河濱公園）就會貼近；也可以直接改距離。路線會畫在島嶼和地圖上。'}

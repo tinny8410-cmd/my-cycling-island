@@ -109,7 +109,7 @@ export interface PlannedRoute {
 
 /**
  * 依序經過所有點的自行車路線。
- * riverside = true：先用 BRouter「trekking」設定檔（偏好自行車專用道、避開大馬路，雙北河濱車道會被優先選用）；
+ * riverside = true：先用 BRouter「trekking」設定檔，並開啟 consider_river（偏好靠近河川、湖泊的路）與 avoid_unsafe（避開沒有自行車標記的道路），雙北河濱車道會被優先選用；
  * 失敗或 riverside = false 時用 OSRM 自行車路線；都失敗才用直線估算。
  */
 export async function planBikeRoute(points: Place[], signal?: AbortSignal, riverside = true): Promise<PlannedRoute> {
@@ -131,7 +131,7 @@ export async function planBikeRoute(points: Place[], signal?: AbortSignal, river
 
 async function brouter(points: Place[], signal?: AbortSignal): Promise<PlannedRoute> {
   const lonlats = points.map((p) => `${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join('|');
-  const res = await fetch(`https://brouter.de/brouter?lonlats=${lonlats}&profile=trekking&alternativeidx=0&format=geojson`, { signal });
+  const res = await fetch(`https://brouter.de/brouter?lonlats=${lonlats}&profile=trekking&alternativeidx=0&format=geojson&profile:consider_river=1&profile:avoid_unsafe=1`, { signal });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = (await res.json()) as { features?: { properties: Record<string, string>; geometry: { coordinates: number[][] } }[] };
   const f = data.features?.[0];
