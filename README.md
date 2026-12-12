@@ -71,6 +71,18 @@ npm run dev          # http://localhost:5173
 
 無法設定 rewrite 的靜態主機：設定 `VITE_ROUTER=hash`，網址會變成 `/#/share/...`。
 
+### 部署到 Cloudflare（另一個選擇）
+
+**Cloudflare Pages**（最簡單）：
+1. Cloudflare 後台 → Workers & Pages → Create → Pages → Connect to Git，選這個 repo。
+2. Framework preset 選 **Vite**（或手動填：Build command `npm run build`、Build output directory `dist`）。
+3. 環境變數加 `NODE_VERSION` = `20`；用雲端模式的話，再加 `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`。
+4. Save and Deploy。Pages 沒有 `404.html` 時會自動把所有路徑導回 `index.html`，不需要額外設定。
+
+**Cloudflare Workers**（後台預設的新流程）：Build command `npm run build`、Deploy command `npx wrangler deploy`，設定在 `wrangler.jsonc`（已設好單頁應用的路由）。
+
+用雲端模式時，記得把 Cloudflare 給你的網址加到 Supabase → Authentication → URL Configuration 的 Site URL 與 Redirect URLs。
+
 ### 在手機上使用
 
 網站是 PWA，部署後用手機打開網址，加到主畫面就會像 App 一樣全螢幕開啟：

@@ -1,0 +1,10 @@
+// Cloudflare Workers（靜態資產）部署設定。用 Cloudflare Pages 部署時不需要這個檔案。
+{
+  "name": "my-cycling-island",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // 單頁應用：任何路徑都回傳 index.html，讓 /rides/123 這類網址重新整理也能打開
+    "not_found_handling": "single-page-application"
+  }
+}
