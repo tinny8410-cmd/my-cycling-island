@@ -173,7 +173,7 @@ export function RideForm({ initial, route, existingPhotos = NO_PHOTOS, initialCo
                 onPlanned={(r) => {
                   setPlan(r?.plan ?? null);
                   if (r) {
-                    setF((s) => ({ ...s, distance: String(Math.round(r.plan.distance_km * 10) / 10), areas: [...s.areas, ...r.areas.filter((a) => !s.areas.includes(a))] }));
+                    setF((s) => ({ ...s, distance: String(Math.round(r.plan.distance_km * 10) / 10), elev: s.elev || (r.plan.ascent_m ? String(r.plan.ascent_m) : ''), areas: [...s.areas, ...r.areas.filter((a) => !s.areas.includes(a))] }));
                     setErrors((e) => { const { distance: _d, ...rest } = e; return rest; });
                   }
                 }}

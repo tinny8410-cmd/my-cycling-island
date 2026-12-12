@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { PRESET_PLACES, districtsAlong, planBikeRoute, searchPlaces, type Place, type PlannedRoute } from '@/lib/routing';
+import { RIVERSIDE_PLACES, districtsAlong, planBikeRoute, searchPlaces, type Place, type PlannedRoute } from '@/lib/routing';
 
 export interface PlanResult {
   plan: PlannedRoute;
@@ -25,6 +25,7 @@ export function RoutePlanner({ startName, endName, onStartName, onEndName, onPla
   const [end, setEnd] = useState<Place | null>(null);
   const [vias, setVias] = useState<Stop[]>([]);
   const [roundTrip, setRoundTrip] = useState(false);
+  const [riverside, setRiverside] = useState(() => localStorage.getItem('mci-riverside') !== '0');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
@@ -45,7 +46,7 @@ export function RoutePlanner({ startName, endName, onStartName, onEndName, onPla
     try {
       const mids = vias.map((v) => v.place!);
       const pts = [start, ...mids, end, ...(roundTrip ? [...mids].reverse().concat(start) : [])];
-      const p = await planBikeRoute(pts, ac.signal);
+      const p = await planBikeRoute(pts, ac.signal, riverside);
       const areas = await districtsAlong(p.coords);
       onPlanned({ plan: p, areas });
     } catch (e) {
@@ -84,6 +85,10 @@ export function RoutePlanner({ startName, endName, onStartName, onEndName, onPla
           <input type="checkbox" className="mr-1" checked={roundTrip} onChange={(e) => { setRoundTrip(e.target.checked); invalidate(); }} />
           原路來回
         </label>
+        <label className="chip cursor-pointer text-xs" title="優先走自行車專用道（河濱車道），避開大馬路">
+          <input type="checkbox" className="mr-1" checked={riverside} onChange={(e) => { setRiverside(e.target.checked); localStorage.setItem('mci-riverside', e.target.checked ? '1' : '0'); invalidate(); }} />
+          🌊 河濱優先
+        </label>
         <button type="button" className="btn-primary ml-auto" disabled={!ready || busy || !!sameSpot} onClick={calc}>
           {busy ? '計算中…' : '🧭 自動計算距離'}
         </button>
@@ -97,13 +102,14 @@ export function RoutePlanner({ startName, endName, onStartName, onEndName, onPla
       {plan && (
         <div className="rounded-2xl bg-leaf-100/70 px-4 py-3 text-sm">
           <div className="font-bold">
-            {plan.method === 'osm' ? '🚲 自行車路線約 ' : '📏 直線估算約 '}
-            {plan.distance_km.toFixed(1)} km，已填入距離
+            {plan.method === 'river' ? '🌊 河濱優先路線約 ' : plan.method === 'osm' ? '🚲 自行車路線約 ' : '📏 直線估算約 '}
+            {plan.distance_km.toFixed(1)} km，已填入距離{plan.ascent_m ? `（爬升約 ${plan.ascent_m} m）` : ''}
           </div>
           <div className="mt-0.5 text-xs text-ink-500">
-            {plan.method === 'osm'
-              ? '依 OpenStreetMap 自行車路網計算，實際騎的路線可能不同，可以直接修改距離欄位。路線會畫在島嶼和地圖上。'
-              : '路線服務暫時連不上，先用直線距離 × 1.25 估算；可以稍後再按一次，或直接修改距離。'}
+            {plan.method === 'river' && '優先走自行車專用道（河濱車道），依 OpenStreetMap 資料由 BRouter 計算。'}
+            {plan.method === 'osm' && (riverside ? '河濱優先的路線服務暫時連不上，改用一般自行車路線，可能會抄馬路、比河濱短一點。' : '依 OpenStreetMap 一般自行車路網計算，可能會走馬路。')}
+            {plan.method === 'straight' && '路線服務暫時連不上，先用直線距離 × 1.25 估算；可以稍後再按一次。'}
+            {plan.method !== 'straight' && ' 如果路線跟你騎的不一樣，加幾個途經點（例如河濱公園）就會貼近；也可以直接改距離。路線會畫在島嶼和地圖上。'}
           </div>
           <button type="button" className="mt-1 text-xs font-semibold text-sea-600 underline" onClick={() => onPlanned(null)}>不要儲存這條路線</button>
         </div>
@@ -123,7 +129,7 @@ function PlaceField({ label, icon, value, place, placeholder, onText, onPick, cl
   const search = async () => {
     const q = value.trim();
     setErr(null);
-    if (!q) { setResults(PRESET_PLACES.slice(0, 12)); return; }
+    if (!q) { setResults(RIVERSIDE_PLACES); return; }
     setLoading(true);
     try {
       const r = await searchPlaces(q);
@@ -150,7 +156,7 @@ function PlaceField({ label, icon, value, place, placeholder, onText, onPick, cl
       {err && <p className="mt-1 text-xs text-clay-500">{err}</p>}
       {results && results.length > 0 && (
         <ul className="paper absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto p-1" role="listbox" aria-label={`${label}搜尋結果`}>
-          {!value.trim() && <li className="px-3 py-1 text-xs text-ink-400">常用地點</li>}
+          {!value.trim() && <li className="px-3 py-1 text-xs text-ink-400">常用河濱點（也可以輸入任何地名搜尋）</li>}
           {results.map((p, i) => (
             <li key={`${p.name}-${i}`}>
               <button type="button" role="option" aria-selected={false} className="w-full rounded-xl px-3 py-2 text-left hover:bg-sand-100"

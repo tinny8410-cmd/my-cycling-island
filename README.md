@@ -171,7 +171,7 @@ scripts/                e2e-smoke.mjs、make-sample-gpx.py、build-taiwan-map.mj
 - **雲端模式尚未用真實 Supabase 專案端對端驗證**：程式碼已通過型別檢查，SQL 也依官方語法撰寫，但開發環境無法連線 Supabase。第一次設定後，請實際測試登入、上傳照片、公開分享各一次。
 - 正式底圖（OpenFreeMap）在開發環境被網路封鎖，所以只驗證了「底圖無法載入時仍畫出路線」這條路徑。一般瀏覽器會正常顯示底圖。
 - 「經過地區」需手動選擇（雙北 41 區預設清單 + 自訂）；用「自動計算距離」時會依規劃路線自動補上，GPX 匯入目前不會自動判斷。
-- 自動算距離使用免費公開服務：地點搜尋為 OpenStreetMap Nominatim，路線為 FOSSGIS 的 OSRM 自行車路線（routing.openstreetmap.de）。只在按下按鈕時查詢；服務連不上時改用直線距離 × 1.25 估算，並會清楚標示。
+- 自動算距離使用免費公開服務：地點搜尋為 OpenStreetMap Nominatim，路線預設「河濱優先」，用 BRouter 的 trekking 設定檔（brouter.de，偏好自行車專用道）；連不上或關閉河濱優先時改用 FOSSGIS 的 OSRM 自行車路線（routing.openstreetmap.de）。只在按下按鈕時查詢；服務連不上時改用直線距離 × 1.25 估算，並會清楚標示。
 - 尚未支援 FIT／TCX 檔，以及 Strava 等平台自動同步。
 - 一次刪除多筆或匯入大量照片時沒有進度條。
 
