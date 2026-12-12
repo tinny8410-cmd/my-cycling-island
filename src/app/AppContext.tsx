@@ -39,7 +39,14 @@ export function useApp() {
 
 /** 本機模式單例 */
 let localSingleton: LocalStore | null = null;
-const getLocal = () => (localSingleton ??= new LocalStore());
+const getLocal = () => {
+  if (!localSingleton) {
+    localSingleton = new LocalStore();
+    // 請瀏覽器把本機資料標為「持續保存」，降低空間不足或久未開啟時被自動清除的機會
+    navigator.storage?.persist?.().catch(() => {});
+  }
+  return localSingleton;
+};
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [sb, setSb] = useState<SupabaseClient | null>(null);
