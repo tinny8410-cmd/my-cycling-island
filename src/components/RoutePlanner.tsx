@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { isChunkError, reloadForNewVersion } from '@/lib/chunkReload';
 import { RIVERSIDE_PLACES, districtsAlong, planBikeRoute, searchPlaces, type Place, type PlannedRoute } from '@/lib/routing';
 
 export interface PlanResult {
@@ -50,7 +51,8 @@ export function RoutePlanner({ startName, endName, onStartName, onEndName, onPla
       const areas = await districtsAlong(p.coords);
       onPlanned({ plan: p, areas });
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setError((e as Error).message);
+      if (isChunkError(e) && reloadForNewVersion()) return;
+      if ((e as Error).name !== 'AbortError') setError(isChunkError(e) ? '網站剛更新，請重新整理頁面後再試一次' : (e as Error).message);
     } finally {
       setBusy(false);
     }

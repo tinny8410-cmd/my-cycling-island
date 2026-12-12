@@ -1,3 +1,4 @@
+import { retryImport } from '@/lib/chunkReload';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, createHashRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { AppProvider, useApp } from './app/AppContext';
@@ -6,18 +7,18 @@ import { Spinner, UiProvider } from './components/ui';
 import { config, cloudEnabled } from './lib/config';
 import Home from './pages/Home';
 
-const RidesList = lazy(() => import('./pages/rides/RidesList'));
-const RideNew = lazy(() => import('./pages/rides/RideNew'));
-const RideEdit = lazy(() => import('./pages/rides/RideEdit'));
-const RideDetail = lazy(() => import('./pages/rides/RideDetail'));
-const GpxImport = lazy(() => import('./pages/rides/GpxImport'));
-const Journal = lazy(() => import('./pages/Journal'));
-const Routes = lazy(() => import('./pages/Routes'));
-const Statistics = lazy(() => import('./pages/Statistics'));
-const Achievements = lazy(() => import('./pages/Achievements'));
-const Settings = lazy(() => import('./pages/Settings'));
-const SharePage = lazy(() => import('./pages/SharePage'));
-const Login = lazy(() => import('./pages/Login'));
+const RidesList = lazy(retryImport(() => import('./pages/rides/RidesList')));
+const RideNew = lazy(retryImport(() => import('./pages/rides/RideNew')));
+const RideEdit = lazy(retryImport(() => import('./pages/rides/RideEdit')));
+const RideDetail = lazy(retryImport(() => import('./pages/rides/RideDetail')));
+const GpxImport = lazy(retryImport(() => import('./pages/rides/GpxImport')));
+const Journal = lazy(retryImport(() => import('./pages/Journal')));
+const Routes = lazy(retryImport(() => import('./pages/Routes')));
+const Statistics = lazy(retryImport(() => import('./pages/Statistics')));
+const Achievements = lazy(retryImport(() => import('./pages/Achievements')));
+const Settings = lazy(retryImport(() => import('./pages/Settings')));
+const SharePage = lazy(retryImport(() => import('./pages/SharePage')));
+const Login = lazy(retryImport(() => import('./pages/Login')));
 
 const S = (el: ReactNode) => <Suspense fallback={<Spinner />}>{el}</Suspense>;
 

@@ -1,3 +1,4 @@
+import { retryImport } from '@/lib/chunkReload';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -13,8 +14,8 @@ import type { Focus, RoutePreview, Selection } from '@/island/types';
 import { loadDemoData } from '@/lib/demo';
 import { useToast } from '@/components/ui';
 
-const IslandScene = lazy(() => import('@/island/IslandScene'));
-const Island2D = lazy(() => import('@/island/Island2D'));
+const IslandScene = lazy(retryImport(() => import('@/island/IslandScene')));
+const Island2D = lazy(retryImport(() => import('@/island/Island2D')));
 
 export default function Home() {
   const { island, rides, profile, loading, store, refresh } = useApp();
